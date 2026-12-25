@@ -13,14 +13,11 @@ WHAT IS ALREADY CONFIGURED
 - The record-search Edge Function is deployed. It accepts public search requests, validates query length, and applies a basic per-IP rate limit.
 - The service-role key stays on Supabase and is not included in this package.
 
-ONE-TIME ADMIN SETUP
-1. In Supabase Dashboard, open Authentication -> Users and create an account using an email you control and a strong password. Complete email verification if enabled.
-2. Copy that user's UUID from the Users list.
-3. Open SQL Editor and run this statement, replacing the UUID with the one you copied:
-   insert into public.wakeup_admins (user_id, username)
-   values ('PASTE-ADMIN-USER-UUID-HERE', 'creatorAdmin');
-   Do not add public visitors to this table.
-4. Edit wakeup-config.js and replace YOUR_ADMIN_AUTH_EMAIL with that account's email. Do not put the password in the file.
+CREATORADMIN ACCOUNT
+- Your existing Supabase Auth account has been linked to the CreatorAdmin role.
+- The website configuration now points to that account's email. The email is visible in the public configuration file; the password is not.
+- Sign in at /admin.html using the CreatorAdmin username shown on the page and the password for your existing Supabase Auth account.
+- The dashboard checks the CreatorAdmin authorization before showing search records.
 
 PUBLISH UPDATED WEBSITE
 1. Replace the existing repository files with the files in this package.

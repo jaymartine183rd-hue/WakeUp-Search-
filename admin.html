@@ -64,6 +64,8 @@ $("#login").onclick=async()=>{
   if(!cfg.ADMIN_LOGIN_EMAIL||cfg.ADMIN_LOGIN_EMAIL.includes("YOUR_")){msg("Set ADMIN_LOGIN_EMAIL in wakeup-config.js.");return}
   const {error}=await client.auth.signInWithPassword({email:cfg.ADMIN_LOGIN_EMAIL,password:$("#password").value});
   if(error){msg("Sign-in failed: "+error.message);return}
+  const {data:isAdmin,error:adminError}=await client.rpc("is_wakeup_admin");
+  if(adminError||isAdmin!==true){await client.auth.signOut();msg("This account is not authorized as CreatorAdmin.");return}
   $("#loginPanel").classList.add("hidden");$("#dashboard").classList.remove("hidden");msg("");await load();
 };
 $("#logout").onclick=async()=>{await client?.auth.signOut();$("#dashboard").classList.add("hidden");$("#loginPanel").classList.remove("hidden");$("#password").value=""};

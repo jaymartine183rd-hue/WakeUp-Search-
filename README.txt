@@ -7,7 +7,7 @@ WHAT THIS IS
   Wikipedia, OpenAlex, Crossref, Internet Archive, Open Library, and Europe PMC.
 - Five web search provider shortcuts (DuckDuckGo, Brave, Mojeek, Bing, Google)
   open the provider's own results page in a new tab with your query.
-- No paid API key, database, account, analytics, or backend is required.
+- No paid API key is required. Supabase is used to record search history for CreatorAdmin.
 - The service worker caches the app shell so the interface can reopen offline.
   Live search requires an internet connection.
 
@@ -47,9 +47,12 @@ will publish the update. If the old app shell remains cached, close/reopen
 the app or clear the site's storage in Chrome settings.
 
 PRIVACY
-This project adds no analytics or tracking code. However, external API providers
-receive the query and normal connection metadata when you search. Public GitHub
-Pages hosting also serves normal web server request logs under GitHub's policies.
+WakeUp records search terms, timestamps, request IP address, and available
+browser/device headers through its Supabase backend. CreatorAdmin can view and
+export these records. External API providers also receive queries sent to them.
+Do not enter passwords or sensitive personal information. Publish a retention
+period and contact method before launch; the on-page notice is not a complete
+privacy policy or legal review.
 
 SOURCES / API DOCUMENTATION
 - Wikipedia API: https://www.mediawiki.org/wiki/API:Search

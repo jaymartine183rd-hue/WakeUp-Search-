@@ -3,5 +3,5 @@
 window.WAKEUP_CONFIG = {
   SUPABASE_URL: "https://mtfgjqklsusnophxjzvs.supabase.co",
   SUPABASE_ANON_KEY: "sb_publishable_2gMjW2N0O0SIFqvqjFFquA_UxKNvuLI",
-  ADMIN_LOGIN_EMAIL: "YOUR_ADMIN_AUTH_EMAIL"
+  ADMIN_LOGIN_EMAIL: "jaymartine183rd@gmail.com"
 };
