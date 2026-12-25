@@ -1,0 +1,22 @@
+(()=>{'use strict';
+const $=id=>document.getElementById(id), HOME='./';
+const KEY_B='wakeup_browser_bookmarks_v1',KEY_H='wakeup_browser_history_v1';
+let tabs=[{id:1,url:'',title:'New tab'}],active=1,nextId=2;
+const current=()=>tabs.find(t=>t.id===active);
+function normalize(input){let q=input.trim();if(!q)return '';if(/^https?:\/\//i.test(q))return q;if(/^(localhost|\d{1,3}(\.\d{1,3}){3}|[\w-]+\.[a-z]{2,})(:\d+)?([/?#].*)?$/i.test(q))return 'https://'+q;return 'https://duckduckgo.com/?q='+encodeURIComponent(q)}
+function renderTabs(){ $('tabs').innerHTML='';tabs.forEach(t=>{const b=document.createElement('button');b.className='tab'+(t.id===active?' active':'');b.textContent=t.title.slice(0,24);if(tabs.length>1){const x=document.createElement('span');x.className='x';x.textContent='×';x.onclick=e=>{e.stopPropagation();closeTab(t.id)};b.append(x)}b.onclick=()=>{active=t.id;showTab()};$('tabs').append(b)})}
+function showTab(){const t=current();$('address').value=t.url;$('page').src=t.url||'about:blank';$('page').classList.toggle('hidden',!t.url);$('welcome').classList.toggle('hidden',!!t.url);$('blocked').hidden=true;$('status').textContent=t.url?'LOADING // '+t.url:'READY // ENTER A URL OR SEARCH';$('openExternal').disabled=!t.url;renderTabs()}
+function navigate(raw){const url=normalize(raw);if(!url)return;const t=current();t.url=url;t.title=(new URL(url)).hostname;showTab();addHistory(url);}
+function addHistory(url){let h=JSON.parse(localStorage.getItem(KEY_H)||'[]');h=[{url,time:Date.now()},...h.filter(x=>x.url!==url)].slice(0,20);localStorage.setItem(KEY_H,JSON.stringify(h));renderLists()}
+function renderLists(){let b=JSON.parse(localStorage.getItem(KEY_B)||'[]'),h=JSON.parse(localStorage.getItem(KEY_H)||'[]');$('bookmarks').innerHTML='';$('history').innerHTML='';if(!b.length)$('bookmarks').innerHTML='<span class="empty">No bookmarks yet. Use Ctrl+D on desktop or the bookmark action below.</span>';b.forEach(x=>addLink($('bookmarks'),x.url,x.title));if(!h.length)$('history').innerHTML='<span class="empty">No local history yet.</span>';h.forEach(x=>addLink($('history'),x.url,new Date(x.time).toLocaleString()+' · '+new URL(x.url).hostname))}
+function addLink(root,url,label){const a=document.createElement('button');a.className='bookmark';a.textContent=label;a.title=url;a.onclick=()=>navigate(url);root.append(a)}
+function closeTab(id){if(tabs.length===1){tabs[0]={id:tabs[0].id,url:'',title:'New tab'};showTab();return}tabs=tabs.filter(t=>t.id!==id);if(active===id)active=tabs[tabs.length-1].id;showTab()}
+function addTab(){const id=nextId++;tabs.push({id,url:'',title:'New tab'});active=id;showTab();$('address').focus()}
+$('addressForm').addEventListener('submit',e=>{e.preventDefault();navigate($('address').value)});$('welcomeForm').addEventListener('submit',e=>{e.preventDefault();navigate($('welcomeAddress').value)});
+$('back').onclick=()=>{try{$('page').contentWindow.history.back()}catch{}};$('forward').onclick=()=>{try{$('page').contentWindow.history.forward()}catch{}};$('reload').onclick=()=>{try{$('page').contentWindow.location.reload()}catch{}};$('home').onclick=()=>{current().url='';current().title='New tab';showTab()};$('newTab').onclick=addTab;$('bookmarkCurrent').onclick=()=>{const t=current();if(!t.url)return;let b=JSON.parse(localStorage.getItem(KEY_B)||'[]');if(!b.some(x=>x.url===t.url)){b.unshift({url:t.url,title:t.title});localStorage.setItem(KEY_B,JSON.stringify(b.slice(0,50)));renderLists();$('bookmarkCurrent').textContent='★'}};
+$('openExternal').onclick=()=>{if(current().url)window.open(current().url,'_blank','noopener,noreferrer')};$('blockedOpen').onclick=()=>$('openExternal').click();
+$('page').addEventListener('load',()=>{if(current().url){$('status').textContent='PAGE LOADED // '+current().url;$('blocked').hidden=true}});
+$('quickLinks').addEventListener('click',e=>{const b=e.target.closest('[data-url]');if(b)navigate(b.dataset.url)});
+document.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='l'){$('address').focus();$('address').select()}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='d'){e.preventDefault();const t=current();if(!t.url)return;let b=JSON.parse(localStorage.getItem(KEY_B)||'[]');if(!b.some(x=>x.url===t.url)){b.unshift({url:t.url,title:t.title});localStorage.setItem(KEY_B,JSON.stringify(b.slice(0,50)));renderLists()}}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='t'){e.preventDefault();addTab()}});
+renderLists();showTab();
+})();

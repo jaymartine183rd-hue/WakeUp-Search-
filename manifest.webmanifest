@@ -1,7 +1,7 @@
 {
   "name": "WakeUp \u2014 Independent Search",
   "short_name": "WakeUp",
-  "description": "Multi-source independent research search",
+  "description": "Search and browse the web with WakeUp",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

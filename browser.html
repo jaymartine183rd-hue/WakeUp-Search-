@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07110d"><meta name="description" content="WakeUp web browser">
+  <title>WakeUp // Browser</title><link rel="stylesheet" href="browser.css">
+</head>
+<body>
+  <header class="top"><a class="brand" href="./">WAKEUP<span>_</span></a><span class="mode">WEB BROWSER // BETA</span><a class="home" href="./">SEARCH</a></header>
+  <main>
+    <section class="toolbar" aria-label="Browser controls">
+      <button id="back" title="Back" aria-label="Back">←</button><button id="forward" title="Forward" aria-label="Forward">→</button><button id="reload" title="Reload" aria-label="Reload">↻</button><button id="home" title="Home" aria-label="Home">⌂</button>
+      <form id="addressForm"><input id="address" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="Search WakeUp or enter a website address" aria-label="Address or search"><button class="go" type="submit">GO</button></form>
+      <button id="bookmarkCurrent" title="Bookmark this page" aria-label="Bookmark this page">☆</button><button id="newTab" title="New tab" aria-label="New tab">＋</button>
+    </section>
+    <nav id="tabs" class="tabs" aria-label="Browser tabs"></nav>
+    <section class="quick" id="quickLinks"><span>QUICK ACCESS</span><button data-url="https://duckduckgo.com">DuckDuckGo</button><button data-url="https://wikipedia.org">Wikipedia</button><button data-url="https://archive.org">Internet Archive</button><button data-url="https://openlibrary.org">Open Library</button></section>
+    <section class="page-wrap"><div class="frame-head"><span id="status">READY // ENTER A URL OR SEARCH</span><button id="openExternal">OPEN IN DEVICE BROWSER ↗</button></div><iframe id="page" title="Website preview" referrerpolicy="strict-origin-when-cross-origin" sandbox="allow-forms allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox allow-downloads"></iframe>
+      <div id="blocked" class="blocked" hidden><h2>THIS SITE DOES NOT ALLOW EMBEDDING</h2><p>Some websites block being displayed inside another website. Open this page in your device browser instead.</p><button id="blockedOpen">OPEN WEBSITE ↗</button></div>
+      <div id="welcome" class="welcome"><div class="glow">WAKEUP<span>_</span></div><p>THE WEB, WITHOUT THE NOISE.</p><form id="welcomeForm"><input id="welcomeAddress" placeholder="Search or enter a website" autocomplete="off"><button class="go">SEARCH</button></form><small>Some sites may need to open in your device browser.</small></div>
+    </section>
+    <section class="below"><div><h2>BOOKMARKS</h2><div id="bookmarks" class="bookmark-list"><span class="empty">No bookmarks yet.</span></div></div><div><h2>RECENT HISTORY</h2><div id="history" class="history-list"><span class="empty">No local history yet.</span></div></div></section>
+    <p class="privacy">Privacy: this browser page keeps bookmarks and recent history in this device's local browser storage. It does not send ordinary browsing visits to WakeUp's Supabase search-history system. Searches made on the WakeUp search page follow that page's separate search notice. Private browsing is not provided by this website version.</p>
+  </main>
+  <script src="browser.js" defer></script>
+</body></html>
