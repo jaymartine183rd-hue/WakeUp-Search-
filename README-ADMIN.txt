@@ -1,65 +1,37 @@
 WAKEUP CREATOR ADMIN — SETUP
 =============================
 
-IMPORTANT PRIVACY DESIGN
-- Search history is recorded only when a visitor explicitly checks the consent box.
-- Visitors can search without opting in; those searches are not saved in the creator dashboard.
-- The dashboard shows query text and timestamp, not IP addresses, device identifiers,
-  account identities, or browsing history.
-- Tell visitors what is collected, why, and how long it is retained. Add a contact
-  method and retention policy before making the site public.
-- Do not collect passwords, sensitive personal details, or searches about other people.
-- Do not use this dashboard to identify or profile visitors.
+PRIVACY / DATA COLLECTION
+- The search page shows a short notice before visitors search.
+- Search terms, timestamps, request IP address, and available browser/device headers are recorded automatically.
+- Creator Admin can view and export those records.
+- Do not collect or retain passwords or sensitive personal information. Publish a retention period and a contact method before launch, and follow applicable privacy laws.
 
-WHY A BACKEND IS REQUIRED
-GitHub Pages is static hosting and cannot securely store shared site-wide history or
-authenticate a privileged administrator by itself. This upgrade uses Supabase's
-free tier as a database and authentication backend. Free-plan limits and availability
-can change; check Supabase pricing before launch. This does not promise unlimited use.
+WHAT IS ALREADY CONFIGURED
+- Supabase project URL and publishable key are filled in wakeup-config.js.
+- The search_logs and wakeup_admins tables and admin-only read policy have been applied to your Supabase project.
+- The record-search Edge Function is deployed. It accepts public search requests, validates query length, and applies a basic per-IP rate limit.
+- The service-role key stays on Supabase and is not included in this package.
 
-SETUP
-1. Create a Supabase project: https://supabase.com/
-2. In Supabase -> SQL Editor, paste and run supabase-schema.sql.
-3. In Supabase -> Project Settings -> API, copy the Project URL and anon/publishable key.
-   NEVER copy the service_role/secret key into website files.
-4. Open wakeup-config.js and replace:
-   YOUR_SUPABASE_PROJECT_URL
-   YOUR_SUPABASE_ANON_OR_PUBLISHABLE_KEY
-   YOUR_ADMIN_AUTH_EMAIL
-5. In Supabase -> Authentication -> Users, create an administrator user with an email
-   you control and a strong unique password. Set email confirmation as required by your
-   security preference, and complete verification if enabled.
-6. In Supabase -> SQL Editor, find the admin user's UUID in Authentication -> Users
-   and run this statement, replacing the UUID:
-     insert into public.wakeup_admins (user_id, username)
-     values ('PASTE-ADMIN-USER-UUID-HERE', 'creatorAdmin');
-   This is the only step that grants dashboard read access. Do not let public visitors
-   create rows in wakeup_admins.
-7. Upload all files in this folder to the root of your GitHub Pages repository:
-   index.html, manifest.webmanifest, sw.js, icon.svg, README.txt,
-   wakeup-config.js, admin.html, supabase-schema.sql, README-ADMIN.txt.
-8. Visit your website and test:
-   - Search without checking the consent box: no row should be recorded.
-   - Check the box and search: one row should appear in the admin dashboard.
-   - Visit /admin.html and sign in using username creatorAdmin and the password
-     for the configured Supabase Auth email.
-9. Test from a second device/browser to confirm site-wide records are visible.
+ONE-TIME ADMIN SETUP
+1. In Supabase Dashboard, open Authentication -> Users and create an account using an email you control and a strong password. Complete email verification if enabled.
+2. Copy that user's UUID from the Users list.
+3. Open SQL Editor and run this statement, replacing the UUID with the one you copied:
+   insert into public.wakeup_admins (user_id, username)
+   values ('PASTE-ADMIN-USER-UUID-HERE', 'creatorAdmin');
+   Do not add public visitors to this table.
+4. Edit wakeup-config.js and replace YOUR_ADMIN_AUTH_EMAIL with that account's email. Do not put the password in the file.
 
-ADMIN LOGIN
-The dashboard displays the username creatorAdmin. Supabase Auth uses the email
-configured as ADMIN_LOGIN_EMAIL under the hood. The password is never embedded in
-the site source.
+PUBLISH UPDATED WEBSITE
+1. Replace the existing repository files with the files in this package.
+2. Keep all files at the repository root, as before.
+3. Wait for GitHub Pages to finish deploying, then open the site and perform a test search.
+4. Open /admin.html and sign in using creatorAdmin and the password for the configured Supabase Auth email.
+5. Confirm the test search appears with its timestamp and request metadata.
 
-RETENTION
-Decide a retention period (for example 30 or 90 days) and delete older records
-regularly. You can delete records from Supabase Table Editor or add a scheduled
-cleanup process later. Do not retain search logs indefinitely without a clear need.
-
-SECURITY
-- The Supabase anon/publishable key is intended for browser use only with correct RLS.
-- Never put service_role, secret keys, or database passwords in JavaScript.
-- Keep the admin email account secure and enable MFA where available.
-- Public insert can be spammed by bots. For a public launch with meaningful traffic,
-  add a server-side Edge Function with rate limiting and CAPTCHA/abuse controls.
-- This starter setup is suitable for a small prototype, not a hardened high-traffic
-  public service. Have the policies reviewed before collecting real visitor data.
+IMPORTANT
+- This package does not configure GitHub Pages automatically.
+- IP and browser/device data can be personal data. The notice is a minimum disclosure, not a substitute for a complete privacy policy, lawful basis, retention/deletion process, or jurisdiction-specific legal review.
+- IP addresses can be missing or altered by proxies; browser headers are approximate and do not uniquely identify a person.
+- Public Edge Function endpoint includes a basic rate limit, not enterprise-grade abuse prevention.
+- Never put a Supabase service-role/secret key or database password in browser files.

@@ -18,7 +18,7 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 <body><main>
 <a href="./index.html">← Back to WakeUp search</a>
 <h1>WAKEUP // CREATOR ADMIN</h1>
-<p class="muted">Restricted dashboard · Search records are collected only from visitors who explicitly enable the search-history sharing checkbox.</p>
+<p class="muted">Restricted dashboard · Displays search records and request metadata collected under the privacy notice on the search page.</p>
 <section class="panel" id="loginPanel">
 <h2>ADMIN LOGIN</h2>
 <label>Username</label><input value="creatorAdmin" readonly aria-label="Admin username">
@@ -29,11 +29,11 @@ table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;p
 </section>
 <section class="hidden" id="dashboard">
 <div class="row" style="justify-content:space-between"><h2>SEARCH ACTIVITY</h2><button id="logout">Sign out</button></div>
-<div class="stats"><div class="stat"><strong id="total">0</strong><span class="muted">Consented searches loaded</span></div><div class="stat"><strong id="unique">0</strong><span class="muted">Unique search phrases</span></div></div>
+<div class="stats"><div class="stat"><strong id="total">0</strong><span class="muted">Search records loaded</span></div><div class="stat"><strong id="unique">0</strong><span class="muted">Unique search phrases</span></div></div>
 <div class="panel">
 <div class="row"><input id="filter" placeholder="Filter visible search history"><button id="refresh">Refresh</button><button id="export">Export CSV</button></div>
 <p class="muted">Showing up to the latest 500 records. Search text may be sensitive; restrict access, export carefully, and delete records when no longer needed.</p>
-<div class="tablewrap"><table><thead><tr><th>Time (UTC)</th><th>Search query</th><th>Source</th></tr></thead><tbody id="rows"><tr><td colspan="3">Sign in to load records.</td></tr></tbody></table></div>
+<div class="tablewrap"><table><thead><tr><th>Time (UTC)</th><th>Search query</th><th>IP address</th><th>Browser / device</th><th>Source</th></tr></thead><tbody id="rows"><tr><td colspan="5">Sign in to load records.</td></tr></tbody></table></div>
 </div></section>
 </main>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./wakeup-config.js"></script>
@@ -47,7 +47,7 @@ function msg(t){$("#loginMsg").textContent=t}
 function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 async function load(){
   if(!client){msg("Set Supabase URL and anon key in wakeup-config.js first.");return}
-  const {data,error}=await client.from("search_logs").select("created_at,query,source").order("created_at",{ascending:false}).limit(500);
+  const {data,error}=await client.from("search_logs").select("created_at,query,source,ip_address,user_agent,sec_ch_ua,sec_ch_ua_platform,sec_ch_ua_mobile").order("created_at",{ascending:false}).limit(500);
   if(error){msg("Could not load records: "+error.message);return}
   records=data||[];
   $("#total").textContent=records.length;
@@ -57,7 +57,7 @@ async function load(){
 function render(){
   const q=$("#filter").value.toLowerCase();
   const rows=records.filter(x=>x.query.toLowerCase().includes(q));
-  $("#rows").innerHTML=rows.length?rows.map(x=>`<tr><td>${escapeHtml(new Date(x.created_at).toLocaleString())}</td><td>${escapeHtml(x.query)}</td><td>${escapeHtml(x.source)}</td></tr>`).join(""):'<tr><td colspan="3">No matching records.</td></tr>';
+  $("#rows").innerHTML=rows.length?rows.map(x=>`<tr><td>${escapeHtml(new Date(x.created_at).toLocaleString())}</td><td>${escapeHtml(x.query)}</td><td>${escapeHtml(x.ip_address||"Not supplied")}</td><td>${escapeHtml([x.user_agent,x.sec_ch_ua,x.sec_ch_ua_platform,x.sec_ch_ua_mobile].filter(Boolean).join(" · "))}</td><td>${escapeHtml(x.source)}</td></tr>`).join(""):'<tr><td colspan="5">No matching records.</td></tr>';
 }
 $("#login").onclick=async()=>{
   if(!client){msg("Configure Supabase first. See README-ADMIN.txt.");return}
@@ -69,7 +69,7 @@ $("#login").onclick=async()=>{
 $("#logout").onclick=async()=>{await client?.auth.signOut();$("#dashboard").classList.add("hidden");$("#loginPanel").classList.remove("hidden");$("#password").value=""};
 $("#refresh").onclick=load;$("#filter").oninput=render;
 $("#export").onclick=()=>{
- const csv=["created_at,query,source",...records.map(x=>[x.created_at,x.query,x.source].map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(","))].join("\r\n");
+ const csv=["created_at,query,ip_address,user_agent,sec_ch_ua,sec_ch_ua_platform,sec_ch_ua_mobile,source",...records.map(x=>[x.created_at,x.query,x.ip_address,x.user_agent,x.sec_ch_ua,x.sec_ch_ua_platform,x.sec_ch_ua_mobile,x.source].map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(","))].join("\r\n");
  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="wakeup-search-history.csv";a.click();URL.revokeObjectURL(a.href);
 };
 if(!ready)msg("Setup required: configure Supabase in wakeup-config.js and apply the SQL instructions.");
