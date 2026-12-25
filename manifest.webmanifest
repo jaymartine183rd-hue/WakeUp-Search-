@@ -1,0 +1,19 @@
+{
+  "name": "WakeUp \u2014 Independent Search",
+  "short_name": "WakeUp",
+  "description": "Multi-source independent research search",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#050a07",
+  "theme_color": "#07110d",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

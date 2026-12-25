@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#07110d">
+  <meta name="description" content="WakeUp — independent, multi-source research search.">
+  <title>WakeUp // Independent Search</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <style>
+    :root{color-scheme:dark;--bg:#050a07;--panel:#0a140e;--panel2:#0d1b12;--line:#1b3b27;--green:#6dff9a;--green2:#b4ffc8;--muted:#83a991;--amber:#ffd479;--red:#ff7777}
+    *{box-sizing:border-box}
+    body{margin:0;background:radial-gradient(ellipse at 50% -20%,#102b19 0%,var(--bg) 55%);color:var(--green2);font:15px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;min-height:100vh}
+    a{color:var(--green);text-decoration:none}a:hover{text-decoration:underline}
+    .wrap{max-width:1040px;margin:auto;padding:22px 16px 56px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);padding:4px 0 16px}
+    .brand{font-size:clamp(26px,6vw,40px);font-weight:900;letter-spacing:.12em;color:var(--green);text-shadow:0 0 18px #36ff7955}
+    .tag{font-size:11px;color:var(--muted);letter-spacing:.12em}
+    .status{font-size:11px;color:var(--green);border:1px solid var(--line);padding:5px 8px;border-radius:4px;white-space:nowrap}
+    .hero{text-align:center;padding:42px 0 24px}
+    .eyebrow{color:var(--muted);font-size:11px;letter-spacing:.18em}
+    h1{font-size:clamp(22px,5vw,34px);margin:8px 0;color:#e1ffe9}
+    .intro{color:var(--muted);max-width:680px;margin:0 auto 22px;font-size:13px}
+    .searchbox{display:flex;gap:8px;max-width:760px;margin:auto;background:#08130c;border:1px solid #2b7544;padding:7px;border-radius:7px;box-shadow:0 0 25px #39ff6b14}
+    input{min-width:0;flex:1;background:transparent;border:0;outline:0;color:#eaffef;padding:12px 10px;font:inherit;font-size:16px}
+    input::placeholder{color:#63816c}
+    button,.btn{font:inherit;cursor:pointer;border:1px solid #347b4a;background:#102b19;color:var(--green);padding:10px 14px;border-radius:5px}
+    button:hover,.btn:hover{background:#174126}
+    button:disabled{opacity:.5;cursor:wait}
+    .hint{color:#6f9279;font-size:11px;margin:10px 0 0}
+    .provider-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:28px 0 10px}
+    h2{font-size:13px;letter-spacing:.12em;color:var(--green);margin:0}
+    .provider-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+    .provider{display:block;text-align:center;padding:11px 5px;background:#0a160e;border:1px solid var(--line);border-radius:5px;font-size:12px}
+    .provider small{display:block;color:var(--muted);font-size:10px}
+    .notice{margin:16px 0;padding:11px 13px;border-left:2px solid var(--amber);background:#17150c;color:#d9c58e;font-size:11px}
+    .toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:30px 0 12px}
+    .toolbar span{color:var(--muted);font-size:11px}
+    .results{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+    .source{border:1px solid var(--line);background:linear-gradient(150deg,#0b1710,#07100b);border-radius:6px;overflow:hidden;min-width:0}
+    .source h3{margin:0;padding:11px 13px;border-bottom:1px solid var(--line);font-size:12px;letter-spacing:.08em;color:var(--green);display:flex;justify-content:space-between}
+    .source h3 em{font-style:normal;color:var(--muted);font-size:10px;font-weight:400}
+    .items{padding:0 13px}
+    .item{padding:12px 0;border-bottom:1px dashed #1b3523}
+    .item:last-child{border-bottom:0}
+    .item-title{font-size:13px;font-weight:700;display:block;overflow-wrap:anywhere}
+    .item-meta{font-size:10px;color:#79a386;margin:3px 0}
+    .item-desc{font-size:11px;color:#b3cbbb;overflow-wrap:anywhere}
+    .empty{padding:16px 0;color:#789781;font-size:11px}
+    .loading{color:var(--amber);padding:18px 0;font-size:12px}
+    .error{color:var(--red)}
+    footer{border-top:1px solid var(--line);margin-top:34px;padding-top:15px;color:#6e8d77;font-size:10px}
+    .footerlinks{display:flex;flex-wrap:wrap;gap:14px;margin-top:8px}
+    @media(max-width:720px){.provider-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.results{grid-template-columns:1fr}.hero{padding-top:30px}.wrap{padding-left:12px;padding-right:12px}}
+    @media(max-width:390px){.provider-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.searchbox{gap:3px}.searchbox button{padding:9px}}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div><div class="brand">WAKEUP<span style="color:#e1ffe9">_</span></div><div class="tag">// INDEPENDENT SEARCH TERMINAL</div></div>
+    <div class="status" id="connection">● READY</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="eyebrow">QUESTION EVERYTHING. CHECK THE SOURCES.</div>
+      <h1>Search beyond the feed.</h1>
+      <p class="intro">Search several open research indexes at once, then compare with independent and mainstream web search providers. Results are not endorsements; verify original sources.</p>
+      <form class="searchbox" id="searchForm">
+        <input id="query" type="search" autocomplete="off" placeholder="Enter a topic, question, name, or document..." aria-label="Search query" required>
+        <button id="searchBtn" type="submit">SEARCH ↵</button>
+      </form>
+      <p class="hint">Press Enter to search · No account · No paid API key · Search terms are sent to the selected providers.</p>
+      <div class="notice" style="text-align:left;max-width:760px;margin:14px auto 0;border-left-color:#6dff9a">
+        <label style="display:flex;gap:10px;align-items:flex-start;cursor:pointer;color:#d5f5dd">
+          <input id="historyConsent" type="checkbox" style="flex:0 0 auto;width:18px;height:18px;margin:2px 0;accent-color:#6dff9a">
+          <span><strong>Share my searches with WakeUp's creator for site analytics.</strong><br>
+          If enabled, my search text and timestamp will be saved so the creator can review site-wide search trends. Do not include passwords, private details, or sensitive information. You can search without enabling this.</span>
+        </label>
+      </div>
+    </section>
+
+    <div class="provider-head"><h2>WEB SEARCH PROVIDERS</h2><span class="tag">OPEN IN NEW TAB</span></div>
+    <div class="provider-grid" id="providers">
+      <a class="provider" data-provider="DuckDuckGo" href="https://duckduckgo.com/" target="_blank" rel="noopener">DuckDuckGo<small>Web search</small></a>
+      <a class="provider" data-provider="Brave" href="https://search.brave.com/" target="_blank" rel="noopener">Brave<small>Independent index</small></a>
+      <a class="provider" data-provider="Mojeek" href="https://www.mojeek.com/" target="_blank" rel="noopener">Mojeek<small>Independent index</small></a>
+      <a class="provider" data-provider="Bing" href="https://www.bing.com/" target="_blank" rel="noopener">Bing<small>Web search</small></a>
+      <a class="provider" data-provider="Google" href="https://www.google.com/" target="_blank" rel="noopener">Google<small>Comparison</small></a>
+    </div>
+    <div class="notice">Provider links open their own search pages; they do not expose or merge those providers' private result feeds. The combined panels below use public APIs from open research/catalogue services.</div>
+
+    <div class="toolbar">
+      <h2>AGGREGATED OPEN-SOURCE RESULTS</h2>
+      <span id="summary">AWAITING QUERY</span>
+    </div>
+    <div id="results" class="results" aria-live="polite">
+      <section class="source"><h3>WIKIPEDIA <em>REFERENCE</em></h3><div class="items"><div class="empty">Your search results will appear here.</div></div></section>
+      <section class="source"><h3>OPENALEX <em>RESEARCH</em></h3><div class="items"><div class="empty">Academic works and scholarly metadata.</div></div></section>
+      <section class="source"><h3>CROSSREF <em>PUBLICATIONS</em></h3><div class="items"><div class="empty">Books, papers, journals and DOI records.</div></div></section>
+      <section class="source"><h3>INTERNET ARCHIVE <em>ARCHIVE CATALOGUE</em></h3><div class="items"><div class="empty">Digitized books, media and archived items.</div></div></section>
+      <section class="source"><h3>OPEN LIBRARY <em>BOOKS</em></h3><div class="items"><div class="empty">Book catalogue records.</div></div></section>
+      <section class="source"><h3>EUROPE PMC <em>LIFE SCIENCES</em></h3><div class="items"><div class="empty">Biomedical and life-sciences literature.</div></div></section>
+    </div>
+  </main>
+  <footer>
+    <div>WAKEUP // VERSION 1.0 · STATIC PWA · NO TRACKING CODE ADDED</div>
+    <div class="footerlinks">
+      <a href="https://searx.space/" target="_blank" rel="noopener">Find SearXNG instances</a>
+      <a href="https://archive.org/" target="_blank" rel="noopener">Internet Archive</a>
+      <a href="https://openalex.org/" target="_blank" rel="noopener">OpenAlex</a>
+      <a href="https://www.crossref.org/" target="_blank" rel="noopener">Crossref</a>
+      <a href="./admin.html">Creator Admin</a><a href="./README.txt">Setup instructions</a>
+    </div>
+    <p>WakeUp does not bypass paywalls, logins, or access controls. Coverage, availability, ranking and content policies are controlled by each source. Public APIs may rate-limit or change.</p>
+  </footer>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="./wakeup-config.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const cleanText = (v) => Array.isArray(v) ? v.join(" ") : (typeof v === "string" ? v : "");
+const providers = {
+  DuckDuckGo: q => "https://duckduckgo.com/?q="+encodeURIComponent(q),
+  Brave: q => "https://search.brave.com/search?q="+encodeURIComponent(q),
+  Mojeek: q => "https://www.mojeek.com/search?q="+encodeURIComponent(q),
+  Bing: q => "https://www.bing.com/search?q="+encodeURIComponent(q),
+  Google: q => "https://www.google.com/search?q="+encodeURIComponent(q)
+};
+let currentQuery = "";
+let wakeupSupabase = null;
+try {
+  const cfg = window.WAKEUP_CONFIG || {};
+  if (window.supabase && cfg.SUPABASE_URL && cfg.SUPABASE_ANON_KEY &&
+      !cfg.SUPABASE_URL.includes("YOUR_") && !cfg.SUPABASE_ANON_KEY.includes("YOUR_")) {
+    wakeupSupabase = window.supabase.createClient(cfg.SUPABASE_URL, cfg.SUPABASE_ANON_KEY);
+  }
+} catch (_) {}
+async function logConsentedSearch(query) {
+  if (!$("#historyConsent")?.checked || !wakeupSupabase) return;
+  try {
+    await wakeupSupabase.from("search_logs").insert({
+      query: query.slice(0, 500),
+      consented: true,
+      source: "wakeup-web"
+    });
+  } catch (_) {
+    // Search continues even if analytics logging is unavailable.
+  }
+}
+function setProviderLinks(q) {
+  document.querySelectorAll("[data-provider]").forEach(a => {
+    const name = a.dataset.provider;
+    a.href = providers[name](q);
+  });
+}
+function section(title, label, entries, formatter) {
+  const cards = entries.length ? entries.map(formatter).join("") : '<div class="empty">No results returned. Try another phrase or source.</div>';
+  return `<section class="source"><h3>${title}<em>${label}</em></h3><div class="items">${cards}</div></section>`;
+}
+function item(title, url, meta, desc) {
+  const safeUrl = (url && /^https?:\/\//i.test(url)) ? url : "";
+  return `<article class="item"><a class="item-title" href="${esc(safeUrl || "#")}" ${safeUrl?'target="_blank" rel="noopener noreferrer"':''}>${esc(title || "Untitled result")}</a><div class="item-meta">${esc(meta || "")}</div><div class="item-desc">${esc((desc || "").slice(0,430))}</div></article>`;
+}
+async function getJson(url) {
+  const r = await fetch(url, {headers:{"Accept":"application/json"}});
+  if (!r.ok) throw new Error("HTTP "+r.status);
+  return r.json();
+}
+async function runSource(name, fn, formatter) {
+  const el = document.createElement("section");
+  el.className = "source";
+  el.innerHTML = `<h3>${name}<em>LOADING</em></h3><div class="items"><div class="loading">[ querying source... ]</div></div>`;
+  $("#results").appendChild(el);
+  try {
+    const data = await fn();
+    const entries = data.entries || [];
+    el.innerHTML = `<h3>${name}<em>${entries.length} RESULTS</em></h3><div class="items">${entries.length ? entries.map(formatter).join("") : '<div class="empty">No matches found.</div>'}</div>`;
+  } catch (e) {
+    el.innerHTML = `<h3>${name}<em class="error">UNAVAILABLE</em></h3><div class="items"><div class="empty">This source did not respond (network, CORS or rate limit). Try its website or search again later.</div></div>`;
+  }
+}
+async function search(q) {
+  currentQuery = q;
+  logConsentedSearch(q);\n  setProviderLinks(q);
+  $("#summary").textContent = "SEARCHING 6 SOURCES…";
+  $("#connection").textContent = "● SEARCHING";
+  $("#searchBtn").disabled = true;
+  $("#results").innerHTML = "";
+  const enc = encodeURIComponent(q);
+  const tasks = [
+    runSource("WIKIPEDIA", async () => {
+      const d = await getJson(`https://en.wikipedia.org/w/api.php?action=query&list=search&srsearch=${enc}&srlimit=7&format=json&origin=*`);
+      return {entries:(d.query?.search||[]).map(x=>({title:x.title,url:"https://en.wikipedia.org/wiki/"+encodeURIComponent(x.title.replace(/ /g,"_")),desc:x.snippet.replace(/<[^>]*>/g,""),meta:"Wikipedia · encyclopedia"}))};
+    }, x=>item(x.title,x.url,x.meta,x.desc)),
+    runSource("OPENALEX", async () => {
+      const d = await getJson(`https://api.openalex.org/works?search=${enc}&per-page=6&select=id,doi,title,publication_year,authorships,primary_location`);
+      return {entries:(d.results||[]).map(x=>({title:x.title,url:x.doi||x.id,meta:`OpenAlex · ${x.publication_year||"year unknown"}`,desc:(x.authorships||[]).slice(0,4).map(a=>a.author?.display_name).filter(Boolean).join(", ")||"Scholarly work record"}))};
+    }, x=>item(x.title,x.url,x.meta,x.desc)),
+    runSource("CROSSREF", async () => {
+      const d = await getJson(`https://api.crossref.org/works?query.bibliographic=${enc}&rows=6&select=title,author,published,DOI,type,URL`);
+      return {entries:(d.message?.items||[]).map(x=>({title:x.title?.[0],url:x.URL||(x.DOI?"https://doi.org/"+x.DOI:""),meta:`Crossref · ${x.type||"publication"} · ${x.published?.["date-parts"]?.[0]?.[0]||"date unknown"}`,desc:(x.author||[]).slice(0,5).map(a=>[a.given,a.family].filter(Boolean).join(" ")).join(", ")}))};
+    }, x=>item(x.title,x.url,x.meta,x.desc)),
+    runSource("INTERNET ARCHIVE", async () => {
+      const d = await getJson(`https://archive.org/advancedsearch.php?q=${enc}&fl[]=identifier,title,description,mediatype,year&rows=6&page=1&output=json`);
+      return {entries:(d.response?.docs||[]).map(x=>({title:x.title,url:"https://archive.org/details/"+x.identifier,meta:`Internet Archive · ${x.mediatype||"item"} · ${x.year||""}`,desc:cleanText(x.description).slice(0,430)}))};
+    }, x=>item(x.title,x.url,x.meta,x.desc)),
+    runSource("OPEN LIBRARY", async () => {
+      const d = await getJson(`https://openlibrary.org/search.json?q=${enc}&limit=6`);
+      return {entries:(d.docs||[]).map(x=>({title:x.title,url:x.key?"https://openlibrary.org"+x.key:"https://openlibrary.org/",meta:`Open Library · ${(x.author_name||[]).slice(0,3).join(", ")}`,desc:`${x.first_publish_year||"Publication year unknown"} · ${x.edition_count||1} edition(s)`}))};
+    }, x=>item(x.title,x.url,x.meta,x.desc)),
+    runSource("EUROPE PMC", async () => {
+      const d = await getJson(`https://www.ebi.ac.uk/europepmc/webservices/rest/search?query=${enc}&format=json&pageSize=6`);
+      return {entries:(d.resultList?.result||[]).map(x=>({title:x.title,url:x.doi?"https://doi.org/"+x.doi:(x.pmid?"https://pubmed.ncbi.nlm.nih.gov/"+x.pmid+"/":"https://europepmc.org/"),meta:`Europe PMC · ${x.pubYear||""} · ${x.journalTitle||""}`,desc:x.authorString||x.abstractText||"Research publication"}))};
+    }, x=>item(x.title,x.url,x.meta,x.desc))
+  ];
+  await Promise.allSettled(tasks);
+  const good = document.querySelectorAll(".source em:not(.error)");
+  const count = [...good].reduce((n,e)=>n+(parseInt(e.textContent)||0),0);
+  $("#summary").textContent = `SEARCH COMPLETE · ${count} RECORDS FROM OPEN SOURCES`;
+  $("#connection").textContent = "● READY";
+  $("#searchBtn").disabled = false;
+  window.scrollTo({top:document.querySelector(".toolbar").offsetTop-12,behavior:"smooth"});
+}
+$("#searchForm").addEventListener("submit", e => {
+  e.preventDefault();
+  const q = $("#query").value.trim();
+  if (!q) return;
+  search(q);
+});
+$("#query").addEventListener("input", e => { if(e.target.value.trim()) setProviderLinks(e.target.value.trim()); });
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  window.addEventListener("load", () => navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+}
+</script>
+</body>
+</html>

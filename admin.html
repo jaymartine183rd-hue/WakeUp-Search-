@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#07110d"><title>WakeUp // Creator Admin</title>
+<style>
+:root{color-scheme:dark;--bg:#050a07;--panel:#0a140e;--line:#1b3b27;--g:#6dff9a;--muted:#83a991;--red:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% -20%,#102b19,var(--bg) 55%);color:#d9ffe3;font:14px/1.5 ui-monospace,Consolas,monospace}
+main{max-width:1100px;margin:auto;padding:22px 14px 60px}a{color:var(--g)}h1{color:var(--g);letter-spacing:.12em}h2{font-size:14px;color:var(--g)}
+.panel{border:1px solid var(--line);background:var(--panel);padding:16px;border-radius:7px;margin:14px 0}
+input{background:#07100b;border:1px solid #285438;border-radius:4px;color:#eaffef;padding:11px;font:inherit;width:100%;margin:5px 0 12px}
+button{background:#102b19;border:1px solid #347b4a;color:var(--g);padding:10px 14px;border-radius:4px;font:inherit;cursor:pointer}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:180px}
+.muted{color:var(--muted);font-size:12px}.error{color:var(--red)}.hidden{display:none}
+table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}th{color:var(--g)}
+.stats{display:flex;gap:12px;flex-wrap:wrap}.stat{background:#0d1b12;border:1px solid var(--line);padding:12px;min-width:140px;border-radius:5px}.stat strong{display:block;color:var(--g);font-size:22px}
+@media(max-width:650px){.tablewrap{overflow-x:auto}table{min-width:650px}}
+</style></head>
+<body><main>
+<a href="./index.html">← Back to WakeUp search</a>
+<h1>WAKEUP // CREATOR ADMIN</h1>
+<p class="muted">Restricted dashboard · Search records are collected only from visitors who explicitly enable the search-history sharing checkbox.</p>
+<section class="panel" id="loginPanel">
+<h2>ADMIN LOGIN</h2>
+<label>Username</label><input value="creatorAdmin" readonly aria-label="Admin username">
+<label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Your admin password">
+<button id="login">Sign in as creatorAdmin</button>
+<p class="muted">The username maps to the administrator email configured in wakeup-config.js. The password is checked by Supabase Auth and is never stored in this website's files.</p>
+<p id="loginMsg" class="error"></p>
+</section>
+<section class="hidden" id="dashboard">
+<div class="row" style="justify-content:space-between"><h2>SEARCH ACTIVITY</h2><button id="logout">Sign out</button></div>
+<div class="stats"><div class="stat"><strong id="total">0</strong><span class="muted">Consented searches loaded</span></div><div class="stat"><strong id="unique">0</strong><span class="muted">Unique search phrases</span></div></div>
+<div class="panel">
+<div class="row"><input id="filter" placeholder="Filter visible search history"><button id="refresh">Refresh</button><button id="export">Export CSV</button></div>
+<p class="muted">Showing up to the latest 500 records. Search text may be sensitive; restrict access, export carefully, and delete records when no longer needed.</p>
+<div class="tablewrap"><table><thead><tr><th>Time (UTC)</th><th>Search query</th><th>Source</th></tr></thead><tbody id="rows"><tr><td colspan="3">Sign in to load records.</td></tr></tbody></table></div>
+</div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="./wakeup-config.js"></script>
+<script>
+const cfg=window.WAKEUP_CONFIG||{};
+const ready=window.supabase&&cfg.SUPABASE_URL&&cfg.SUPABASE_ANON_KEY&&!cfg.SUPABASE_URL.includes("YOUR_")&&!cfg.SUPABASE_ANON_KEY.includes("YOUR_");
+const client=ready?window.supabase.createClient(cfg.SUPABASE_URL,cfg.SUPABASE_ANON_KEY):null;
+let records=[];
+const $=s=>document.querySelector(s);
+function msg(t){$("#loginMsg").textContent=t}
+function escapeHtml(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+async function load(){
+  if(!client){msg("Set Supabase URL and anon key in wakeup-config.js first.");return}
+  const {data,error}=await client.from("search_logs").select("created_at,query,source").order("created_at",{ascending:false}).limit(500);
+  if(error){msg("Could not load records: "+error.message);return}
+  records=data||[];
+  $("#total").textContent=records.length;
+  $("#unique").textContent=new Set(records.map(x=>x.query.toLowerCase())).size;
+  render();
+}
+function render(){
+  const q=$("#filter").value.toLowerCase();
+  const rows=records.filter(x=>x.query.toLowerCase().includes(q));
+  $("#rows").innerHTML=rows.length?rows.map(x=>`<tr><td>${escapeHtml(new Date(x.created_at).toLocaleString())}</td><td>${escapeHtml(x.query)}</td><td>${escapeHtml(x.source)}</td></tr>`).join(""):'<tr><td colspan="3">No matching records.</td></tr>';
+}
+$("#login").onclick=async()=>{
+  if(!client){msg("Configure Supabase first. See README-ADMIN.txt.");return}
+  if(!cfg.ADMIN_LOGIN_EMAIL||cfg.ADMIN_LOGIN_EMAIL.includes("YOUR_")){msg("Set ADMIN_LOGIN_EMAIL in wakeup-config.js.");return}
+  const {error}=await client.auth.signInWithPassword({email:cfg.ADMIN_LOGIN_EMAIL,password:$("#password").value});
+  if(error){msg("Sign-in failed: "+error.message);return}
+  $("#loginPanel").classList.add("hidden");$("#dashboard").classList.remove("hidden");msg("");await load();
+};
+$("#logout").onclick=async()=>{await client?.auth.signOut();$("#dashboard").classList.add("hidden");$("#loginPanel").classList.remove("hidden");$("#password").value=""};
+$("#refresh").onclick=load;$("#filter").oninput=render;
+$("#export").onclick=()=>{
+ const csv=["created_at,query,source",...records.map(x=>[x.created_at,x.query,x.source].map(v=>'"'+String(v??"").replace(/"/g,'""')+'"').join(","))].join("\r\n");
+ const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download="wakeup-search-history.csv";a.click();URL.revokeObjectURL(a.href);
+};
+if(!ready)msg("Setup required: configure Supabase in wakeup-config.js and apply the SQL instructions.");
+</script></body></html>
